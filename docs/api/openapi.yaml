@@ -1,0 +1,467 @@
+openapi: 3.1.0
+info:
+  title: API MVP de Solicitudes de Compra
+  description: API del MVP para registrar y dar seguimiento a solicitudes de compra.
+  version: 1.3.0
+paths:
+  /health:
+    get:
+      tags:
+      - Salud
+      summary: Health
+      operationId: health_health_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+  /api/v1/solicitudes-compra:
+    post:
+      tags:
+      - Solicitudes de Compra
+      summary: Create Request
+      operationId: create_request_api_v1_solicitudes_compra_post
+      parameters:
+      - name: X-User-Role
+        in: header
+        required: true
+        schema:
+          enum:
+          - requester
+          - approver
+          - warehouse
+          type: string
+          title: X-User-Role
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudCompraCreate'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SolicitudCompraResponse'
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Bad Request
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    get:
+      tags:
+      - Solicitudes de Compra
+      summary: List Requests
+      operationId: list_requests_api_v1_solicitudes_compra_get
+      parameters:
+      - name: status
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            pattern: ^(draft|submitted|approved|rejected|ordered|received)?$
+          - type: 'null'
+          title: Status
+      - name: X-User-Role
+        in: header
+        required: true
+        schema:
+          enum:
+          - requester
+          - approver
+          - warehouse
+          type: string
+          title: X-User-Role
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SolicitudCompraListResponse'
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Bad Request
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/solicitudes-compra/{request_id}:
+    get:
+      tags:
+      - Solicitudes de Compra
+      summary: Get Request
+      operationId: get_request_api_v1_solicitudes_compra__request_id__get
+      parameters:
+      - name: request_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Request Id
+      - name: X-User-Role
+        in: header
+        required: true
+        schema:
+          enum:
+          - requester
+          - approver
+          - warehouse
+          type: string
+          title: X-User-Role
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SolicitudCompraResponse'
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Not Found
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/solicitudes-compra/{request_id}/status:
+    patch:
+      tags:
+      - Solicitudes de Compra
+      summary: Change Request Status
+      operationId: change_request_status_api_v1_solicitudes_compra__request_id__status_patch
+      parameters:
+      - name: request_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Request Id
+      - name: X-User-Role
+        in: header
+        required: true
+        schema:
+          enum:
+          - requester
+          - approver
+          - warehouse
+          type: string
+          title: X-User-Role
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudCompraStatusUpdate'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SolicitudCompraResponse'
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Bad Request
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Not Found
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+components:
+  schemas:
+    ErrorResponse:
+      properties:
+        detail:
+          type: string
+          title: Detail
+      type: object
+      required:
+      - detail
+      title: ErrorResponse
+    HTTPValidationError:
+      properties:
+        detail:
+          items:
+            $ref: '#/components/schemas/ValidationError'
+          type: array
+          title: Detail
+      type: object
+      title: HTTPValidationError
+    HealthResponse:
+      properties:
+        status:
+          type: string
+          title: Status
+        service:
+          type: string
+          title: Service
+      type: object
+      required:
+      - status
+      - service
+      title: HealthResponse
+    HistoryEntryResponse:
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+          title: Timestamp
+        action:
+          type: string
+          title: Action
+        detail:
+          type: string
+          title: Detail
+      type: object
+      required:
+      - timestamp
+      - action
+      - detail
+      title: HistoryEntryResponse
+    RequestItemCreate:
+      properties:
+        item_name:
+          type: string
+          maxLength: 100
+          minLength: 3
+          title: Item Name
+        quantity:
+          type: integer
+          maximum: 1000.0
+          minimum: 1.0
+          title: Quantity
+        unit:
+          type: string
+          maxLength: 20
+          minLength: 1
+          title: Unit
+        estimated_unit_price:
+          type: number
+          maximum: 999999.0
+          exclusiveMinimum: 0.0
+          title: Estimated Unit Price
+      type: object
+      required:
+      - item_name
+      - quantity
+      - unit
+      - estimated_unit_price
+      title: RequestItemCreate
+    RequestItemResponse:
+      properties:
+        item_name:
+          type: string
+          title: Item Name
+        quantity:
+          type: integer
+          title: Quantity
+        unit:
+          type: string
+          title: Unit
+        estimated_unit_price:
+          type: number
+          title: Estimated Unit Price
+      type: object
+      required:
+      - item_name
+      - quantity
+      - unit
+      - estimated_unit_price
+      title: RequestItemResponse
+    SolicitudCompraCreate:
+      properties:
+        area:
+          type: string
+          maxLength: 80
+          minLength: 2
+          title: Area
+        requester_name:
+          type: string
+          maxLength: 80
+          minLength: 3
+          title: Requester Name
+        needed_by:
+          type: string
+          format: date
+          title: Needed By
+        justification:
+          type: string
+          maxLength: 500
+          minLength: 10
+          title: Justification
+        priority:
+          type: string
+          enum:
+          - Must
+          - Should
+          - Could
+          - Won't
+          title: Priority
+          default: Must
+        items:
+          items:
+            $ref: '#/components/schemas/RequestItemCreate'
+          type: array
+          maxItems: 20
+          minItems: 1
+          title: Items
+      type: object
+      required:
+      - area
+      - requester_name
+      - needed_by
+      - justification
+      - items
+      title: SolicitudCompraCreate
+    SolicitudCompraListResponse:
+      properties:
+        total:
+          type: integer
+          title: Total
+        items:
+          items:
+            $ref: '#/components/schemas/SolicitudCompraResponse'
+          type: array
+          title: Items
+      type: object
+      required:
+      - total
+      - items
+      title: SolicitudCompraListResponse
+    SolicitudCompraResponse:
+      properties:
+        request_id:
+          type: string
+          title: Request Id
+        area:
+          type: string
+          title: Area
+        requester_name:
+          type: string
+          title: Requester Name
+        needed_by:
+          type: string
+          title: Needed By
+        justification:
+          type: string
+          title: Justification
+        status:
+          type: string
+          enum:
+          - draft
+          - submitted
+          - approved
+          - rejected
+          - ordered
+          - received
+          title: Status
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+        updated_at:
+          type: string
+          format: date-time
+          title: Updated At
+        total_estimated_amount:
+          type: number
+          title: Total Estimated Amount
+        items:
+          items:
+            $ref: '#/components/schemas/RequestItemResponse'
+          type: array
+          title: Items
+        history:
+          items:
+            $ref: '#/components/schemas/HistoryEntryResponse'
+          type: array
+          title: History
+      type: object
+      required:
+      - request_id
+      - area
+      - requester_name
+      - needed_by
+      - justification
+      - status
+      - created_at
+      - updated_at
+      - total_estimated_amount
+      - items
+      - history
+      title: SolicitudCompraResponse
+    SolicitudCompraStatusUpdate:
+      properties:
+        new_status:
+          type: string
+          enum:
+          - draft
+          - submitted
+          - approved
+          - rejected
+          - ordered
+          - received
+          title: New Status
+        comment:
+          anyOf:
+          - type: string
+            maxLength: 200
+          - type: 'null'
+          title: Comment
+      type: object
+      required:
+      - new_status
+      title: SolicitudCompraStatusUpdate
+    ValidationError:
+      properties:
+        loc:
+          items:
+            anyOf:
+            - type: string
+            - type: integer
+          type: array
+          title: Location
+        msg:
+          type: string
+          title: Message
+        type:
+          type: string
+          title: Error Type
+      type: object
+      required:
+      - loc
+      - msg
+      - type
+      title: ValidationError

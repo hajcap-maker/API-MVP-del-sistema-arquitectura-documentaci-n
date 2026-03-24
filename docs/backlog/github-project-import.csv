@@ -1,0 +1,9 @@
+Title,Body,Status,Priority
+US-01 Crear solicitud de compra,"Como solicitante quiero crear una solicitud de compra para registrar una necesidad.",Done,Must
+US-02 Consultar solicitud por ID,"Como usuario quiero consultar una solicitud por ID para ver su detalle.",Done,Must
+US-03 Aprobar o rechazar solicitud,"Como aprobador quiero aprobar o rechazar una solicitud para controlar el flujo.",Done,Must
+US-04 Listar solicitudes,"Como usuario quiero listar solicitudes para revisar el trabajo pendiente.",Done,Must
+US-05 Filtrar por estado,"Como usuario quiero filtrar solicitudes por estado para encontrar datos más rápido.",In Progress,Should
+US-06 Marcar ordenada o recibida,"Como bodega quiero marcar solicitudes como ordenadas o recibidas para reflejar avance.",Todo,Should
+US-07 Historial de cambios,"Como sistema quiero registrar historial de cambios para trazabilidad.",Todo,Could
+US-08 Autenticación real,"Como usuario quiero autenticación real con credenciales institucionales.",Todo,Won't
